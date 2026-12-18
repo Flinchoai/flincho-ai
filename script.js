@@ -1,6 +1,43 @@
 
 // Flincho AI JavaScript
 
+function renderResult(container, heading, rows) {
+    const content = document.createDocumentFragment();
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    content.append(title);
+
+    rows.forEach(({ label, text, emphasis }) => {
+        const paragraph = document.createElement("p");
+
+        if (label) {
+            const strong = document.createElement("strong");
+            strong.textContent = label;
+            paragraph.append(strong, document.createTextNode(" "));
+        }
+
+        if (emphasis) {
+            const emphasizedText = document.createElement("em");
+            emphasizedText.textContent = text;
+            paragraph.append(emphasizedText);
+        } else {
+            paragraph.append(document.createTextNode(text));
+        }
+
+        content.append(paragraph);
+    });
+
+    container.replaceChildren(content);
+}
+
+function appendChatMessage(container, speaker, message) {
+    const paragraph = document.createElement("p");
+    const label = document.createElement("strong");
+    label.textContent = `${speaker}:`;
+    paragraph.append(label, document.createTextNode(` ${message}`));
+    container.append(paragraph);
+}
+
 document.addEventListener("DOMContentLoaded", function () {
 
     // Homepage button
@@ -22,12 +59,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const output = document.querySelector("#output");
 
             if (prompt === "") {
-                output.innerHTML = "Please enter what you want AI to write.";
+                output.textContent = "Please enter what you want AI to write.";
                 return;
             }
 
-            output.innerHTML =
-                "<h3>AI Response</h3><p>This is where Flincho AI will generate content after we connect the AI API.</p>";
+            renderResult(output, "AI Response", [
+                { text: "This is where Flincho AI will generate content after we connect the AI API." }
+            ]);
 
         });
     }
@@ -43,11 +81,12 @@ if (sendBtn) {
 
         if (input.value.trim() === "") return;
 
-        chatBox.innerHTML +=
-            "<p><strong>You:</strong> " + input.value + "</p>";
-
-        chatBox.innerHTML +=
-            "<p><strong>Flincho AI:</strong> AI chat will work after we connect the AI service.</p>";
+        appendChatMessage(chatBox, "You", input.value);
+        appendChatMessage(
+            chatBox,
+            "Flincho AI",
+            "AI chat will work after we connect the AI service."
+        );
 
         input.value = "";
 
@@ -64,13 +103,14 @@ if (imageBtn) {
         const result = document.querySelector("#imageResult");
 
         if (prompt === "") {
-            result.innerHTML = "Please describe the image you want to create.";
+            result.textContent = "Please describe the image you want to create.";
             return;
         }
 
-        result.innerHTML =
-        "<h3>Image Prompt</h3><p>" + prompt +
-        "</p><br><strong>Coming Soon:</strong> Flincho AI will generate your image here.";
+        renderResult(result, "Image Prompt", [
+            { text: prompt },
+            { label: "Coming Soon:", text: "Flincho AI will generate your image here." }
+        ]);
 
     });
 
@@ -85,14 +125,14 @@ if (socialBtn) {
         const output = document.querySelector("#socialOutput");
 
         if (prompt === "") {
-            output.innerHTML = "Please enter your social media idea.";
+            output.textContent = "Please enter your social media idea.";
             return;
         }
 
-        output.innerHTML =
-        "<h3>Generated Post</h3>" +
-        "<p><strong>Idea:</strong> " + prompt + "</p>" +
-        "<p><em>AI generation will be enabled after we connect the backend.</em></p>";
+        renderResult(output, "Generated Post", [
+            { label: "Idea:", text: prompt },
+            { text: "AI generation will be enabled after we connect the backend.", emphasis: true }
+        ]);
 
     });
 
@@ -107,16 +147,16 @@ if (youtubeBtn) {
         const output = document.querySelector("#youtubeOutput");
 
         if (prompt === "") {
-            output.innerHTML = "Please enter your YouTube video topic.";
+            output.textContent = "Please enter your YouTube video topic.";
             return;
         }
 
-        output.innerHTML =
-        "<h3>YouTube SEO Preview</h3>" +
-        "<p><strong>Topic:</strong> " + prompt + "</p>" +
-        "<p><strong>Title:</strong> Coming soon...</p>" +
-        "<p><strong>Description:</strong> AI will generate this after backend integration.</p>" +
-        "<p><strong>Tags:</strong> AI will generate optimized tags.</p>";
+        renderResult(output, "YouTube SEO Preview", [
+            { label: "Topic:", text: prompt },
+            { label: "Title:", text: "Coming soon..." },
+            { label: "Description:", text: "AI will generate this after backend integration." },
+            { label: "Tags:", text: "AI will generate optimized tags." }
+        ]);
 
     });
 
